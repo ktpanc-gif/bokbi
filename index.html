@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>중개수수료(복비) 계산기 | 매매·전세·월세 부동산 중개보수</title>
+<meta name="description" content="2021년 개정 공인중개사법 기준 부동산 중개수수료(복비) 계산기. 매매·전세·월세, 주택·오피스텔·상가별 상한요율과 한도액을 자동 계산합니다." />
+<style>
+  :root{
+    --bg:#f4f6fa; --card:#fff; --ink:#1a2233; --sub:#5b6577;
+    --line:#e3e8f0; --brand:#1f6feb; --brand-d:#1657c0;
+    --accent:#0f9d58; --warn:#b26a00; --soft:#eef3fb;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+    -webkit-text-size-adjust:100%;
+  }
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(20,30,60,.05)}
+  h1{font-size:20px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:8px}
+  h1 .ico{font-size:22px}
+  .lead{font-size:13px;color:var(--sub);margin-top:6px}
+  .field{margin-top:18px}
+  .label{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px;display:block}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{
+    flex:1;min-width:64px;padding:10px 8px;font-size:14px;font-weight:700;cursor:pointer;
+    background:var(--soft);color:var(--sub);border:1.5px solid var(--line);border-radius:10px;transition:.12s;
+  }
+  .seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .inp-row{position:relative}
+  input[type=text]{
+    width:100%;padding:13px 44px 13px 14px;font-size:16px;font-weight:700;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;text-align:right;
+  }
+  input[type=text]:focus{border-color:var(--brand)}
+  .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--sub);font-weight:700;pointer-events:none}
+  .hint{font-size:12px;color:var(--brand);margin-top:6px;text-align:right;font-weight:700;min-height:16px}
+  .two{display:flex;gap:10px}
+  .two>div{flex:1}
+  .rate-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .rate-row input{width:90px;padding:10px;text-align:center;font-size:15px}
+  .rate-cap{font-size:12px;color:var(--sub)}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:var(--ink);cursor:pointer;user-select:none}
+  .chk input{width:18px;height:18px;accent-color:var(--brand)}
+  .result{margin-top:20px;background:linear-gradient(135deg,#0f9d58 0%,#0c7d46 100%);border-radius:14px;padding:18px 20px;color:#fff}
+  .result .rlabel{font-size:13px;opacity:.9}
+  .result .rval{font-size:30px;font-weight:900;letter-spacing:-1px;margin-top:2px}
+  .result .rsub{font-size:12px;opacity:.92;margin-top:4px}
+  .break{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  .brow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--sub)}
+  .brow b{color:var(--ink);font-weight:700}
+  .note{font-size:11.5px;color:var(--sub);margin-top:16px;line-height:1.6;background:var(--soft);padding:12px 14px;border-radius:10px}
+  .note b{color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1><span class="ico">🏠</span>중개수수료(복비) 계산기</h1>
+    <p class="lead">매매·전세·월세 부동산 중개보수를 현행 상한요율로 자동 계산합니다.</p>
+
+    <div class="field">
+      <span class="label">거래 종류</span>
+      <div class="seg" id="deal">
+        <button data-v="sale" class="on">매매·교환</button>
+        <button data-v="jeonse">전세</button>
+        <button data-v="wolse">월세</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">주택 유형</span>
+      <div class="seg" id="ptype">
+        <button data-v="house" class="on">주택</button>
+        <button data-v="offi">오피스텔<small>(주거용)</small></button>
+        <button data-v="etc">주택 외<small>(상가·토지)</small></button>
+      </div>
+    </div>
+
+    <div class="field" id="amtField">
+      <span class="label" id="amtLabel">매매가</span>
+      <div class="inp-row">
+        <input type="text" id="amt" inputmode="numeric" placeholder="0" />
+        <span class="unit">원</span>
+      </div>
+      <div class="hint" id="amtHint"></div>
+    </div>
+
+    <div class="field" id="wolseField" style="display:none">
+      <div class="two">
+        <div>
+          <span class="label">보증금</span>
+          <div class="inp-row"><input type="text" id="deposit" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          <div class="hint" id="depHint"></div>
+        </div>
+        <div>
+          <span class="label">월세</span>
+          <div class="inp-row"><input type="text" id="rent" inputmode="numeric" placeholder="0" /><span class="unit">원</span></div>
+          <div class="hint" id="rentHint"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">적용 요율 <span class="rate-cap">(상한 내 협의 가능)</span></span>
+      <div class="rate-row">
+        <input type="text" id="rate" inputmode="decimal" />
+        <span class="rate-cap">%</span>
+        <span class="rate-cap" id="capInfo"></span>
+      </div>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="vat" />부가가치세 10% 별도 (일반과세 중개사)</label>
+
+    <div class="result">
+      <div class="rlabel">예상 중개보수</div>
+      <div class="rval" id="out">0원</div>
+      <div class="rsub" id="outSub"></div>
+    </div>
+
+    <div class="break">
+      <div class="brow"><span>거래금액</span><b id="bAmt">0원</b></div>
+      <div class="brow"><span>적용 상한요율</span><b id="bRate">-</b></div>
+      <div class="brow"><span>중개보수(상한)</span><b id="bFee">0원</b></div>
+      <div class="brow" id="bVatRow" style="display:none"><span>부가세(10%)</span><b id="bVat">0원</b></div>
+    </div>
+
+    <p class="note">
+      <b>※ 상한요율 기준이며 실제 보수는 중개사와 협의로 정합니다.</b><br>
+      · 2021.10.19 개정 공인중개사법 시행규칙 기준<br>
+      · 월세는 「보증금 + 월세×100」(환산액 5천만원 미만 시 월세×70)으로 거래금액을 산정합니다.<br>
+      · 오피스텔(주거용)은 전용 85㎡ 이하·일정 시설 요건 충족 시 매매 0.5%·임대차 0.4%, 그 외·상가·토지는 0.9% 이내 협의입니다.<br>
+      · 지자체 조례에 따라 일부 요율이 다를 수 있으니 참고용으로 활용하세요.
+    </p>
+  </div>
+</div>
+
+<script>
+(function(){
+  // ── 요율표 (원 단위, limit = 상한 미만) ───────────────────────────
+  var SALE_HOUSE = [
+    {limit:5e7,  rate:0.6, cap:250000},
+    {limit:2e8,  rate:0.5, cap:800000},
+    {limit:9e8,  rate:0.4, cap:null},
+    {limit:12e8, rate:0.5, cap:null},
+    {limit:15e8, rate:0.6, cap:null},
+    {limit:Infinity, rate:0.7, cap:null}
+  ];
+  var RENT_HOUSE = [
+    {limit:5e7,  rate:0.5, cap:200000},
+    {limit:1e8,  rate:0.4, cap:300000},
+    {limit:6e8,  rate:0.3, cap:null},
+    {limit:12e8, rate:0.4, cap:null},
+    {limit:15e8, rate:0.5, cap:null},
+    {limit:Infinity, rate:0.6, cap:null}
+  ];
+
+  var state = { deal:'sale', ptype:'house', userRate:null };
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function num(v){ return parseInt(String(v).replace(/[^0-9]/g,''),10) || 0; }
+  function fmt(n){ return n.toLocaleString('ko-KR'); }
+  function han(n){
+    if(!n) return '';
+    var eok=Math.floor(n/1e8), man=Math.floor((n%1e8)/1e4), won=n%1e4, p=[];
+    if(eok) p.push(eok+'억');
+    if(man) p.push(man.toLocaleString()+'만');
+    if(won) p.push(won.toLocaleString());
+    return p.join(' ')+'원';
+  }
+
+  // 거래금액 산정
+  function dealAmount(){
+    if(state.deal==='wolse'){
+      var dep=num($('deposit').value), rent=num($('rent').value);
+      var base=dep + rent*100;
+      if(base < 5e7) base = dep + rent*70;
+      return base;
+    }
+    return num($('amt').value);
+  }
+
+  // 해당 구간(상한요율, 한도액) 찾기
+  function bracket(amount){
+    if(state.ptype==='offi'){
+      return state.deal==='sale' ? {rate:0.5, cap:null} : {rate:0.4, cap:null};
+    }
+    if(state.ptype==='etc'){
+      return {rate:0.9, cap:null};
+    }
+    var table = state.deal==='sale' ? SALE_HOUSE : RENT_HOUSE;
+    for(var i=0;i<table.length;i++){ if(amount < table[i].limit) return table[i]; }
+    return table[table.length-1];
+  }
+
+  function calc(){
+    var amount = dealAmount();
+    var b = bracket(amount);
+    var capTxt = b.cap ? '한도액 '+fmt(b.cap)+'원' : '한도액 없음';
+    $('capInfo').textContent = '상한 '+b.rate+'% · '+capTxt;
+
+    // 적용요율: 사용자가 직접 수정했으면 그 값, 아니면 상한
+    var appliedRate = (state.userRate!=null && !isNaN(state.userRate)) ? state.userRate : b.rate;
+
+    var fee = Math.round(amount * appliedRate / 100);
+    if(b.cap!=null) fee = Math.min(fee, b.cap);
+
+    var vat = $('vat').checked ? Math.round(fee*0.1) : 0;
+    var total = fee + vat;
+
+    $('out').textContent = fmt(total)+'원';
+    $('outSub').textContent = han(total) + ($('vat').checked ? ' (부가세 포함)' : '');
+    $('bAmt').textContent = fmt(amount)+'원' + (amount? ' ('+han(amount)+')':'');
+    $('bRate').textContent = appliedRate+'%' + (b.cap?(' · 한도 '+fmt(b.cap)+'원'):'');
+    $('bFee').textContent = fmt(fee)+'원';
+    $('bVatRow').style.display = $('vat').checked ? 'flex' : 'none';
+    $('bVat').textContent = fmt(vat)+'원';
+  }
+
+  // 입력 천단위 포맷 + 한글금액 힌트
+  function bindMoney(inputId, hintId){
+    var el=$(inputId);
+    el.addEventListener('input', function(){
+      var n=num(el.value);
+      el.value = n? fmt(n) : '';
+      if(hintId) $(hintId).textContent = n? han(n) : '';
+      calc();
+    });
+  }
+  bindMoney('amt','amtHint');
+  bindMoney('deposit','depHint');
+  bindMoney('rent','rentHint');
+
+  // 요율 직접 수정
+  $('rate').addEventListener('input', function(){
+    var v=$('rate').value.replace(/[^0-9.]/g,'');
+    $('rate').value=v;
+    state.userRate = v==='' ? null : parseFloat(v);
+    calc();
+  });
+
+  $('vat').addEventListener('change', calc);
+
+  // 세그먼트 토글
+  function segBind(groupId, key, after){
+    var g=$(groupId);
+    g.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        g.querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+        btn.classList.add('on');
+        state[key]=btn.getAttribute('data-v');
+        state.userRate=null; $('rate').value=''; // 종류 바뀌면 상한요율로 리셋
+        if(after) after();
+        calc();
+      });
+    });
+  }
+  segBind('deal','deal', function(){
+    var w = state.deal==='wolse';
+    $('wolseField').style.display = w?'block':'none';
+    $('amtField').style.display = w?'none':'block';
+    $('amtLabel').textContent = state.deal==='sale' ? '매매가' : '보증금(전세금)';
+  });
+  segBind('ptype','ptype');
+
+  // 요율칸 placeholder 초기화
+  function syncRatePlaceholder(){
+    var b=bracket(dealAmount());
+    $('rate').placeholder = b.rate;
+  }
+  ['input','click','change'].forEach(function(ev){ document.addEventListener(ev, syncRatePlaceholder); });
+
+  syncRatePlaceholder();
+  calc();
+})();
+</script>
+</body>
+</html>
